@@ -1,0 +1,861 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Resultados del Celta — Versión Mejorada</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e3c72 0%, #2a5298 100%);
+            min-height: 100vh;
+            padding: 2rem 1rem;
+        }
+        
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #2b6db3 0%, #1e4d7d 100%);
+            color: white;
+            padding: 2rem;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.1) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+        
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.3);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .header p {
+            font-size: 1rem;
+            opacity: 0.9;
+            position: relative;
+            z-index: 1;
+        }
+        
+        .team-badge {
+            width: 100px;
+            height: 100px;
+            margin: 1rem auto;
+            background: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.2);
+            position: relative;
+            z-index: 1;
+        }
+        
+        .content {
+            padding: 2rem;
+        }
+        
+        .scoreboard {
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            border-radius: 15px;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        
+        .match-display {
+            display: flex;
+            justify-content: space-around;
+            align-items: center;
+            margin: 1.5rem 0;
+            flex-wrap: wrap;
+            gap: 1rem;
+        }
+        
+        .team {
+            text-align: center;
+            flex: 1;
+            min-width: 150px;
+        }
+        
+        .team-icon {
+            width: 100px;
+            height: 100px;
+            background: white;
+            border-radius: 50%;
+            margin: 0 auto 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            transition: transform 0.3s ease;
+            overflow: hidden;
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .team-icon:hover {
+            transform: scale(1.1);
+        }
+        
+        .team-icon img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            padding: 10px;
+        }
+        
+        .download-badge {
+            position: absolute;
+            bottom: -30px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #2b6db3;
+            color: white;
+            padding: 0.3rem 0.6rem;
+            border-radius: 5px;
+            font-size: 0.8rem;
+            white-space: nowrap;
+            opacity: 0;
+            transition: all 0.3s ease;
+            pointer-events: none;
+        }
+        
+        .team-icon:hover .download-badge {
+            bottom: -35px;
+            opacity: 1;
+        }
+        
+        .team-name {
+            font-weight: bold;
+            font-size: 1.2rem;
+            color: #1e3c72;
+        }
+        
+        .vs {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #2b6db3;
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .score-display {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 1.5rem 0;
+            font-size: 3rem;
+            font-weight: bold;
+            color: #1e3c72;
+        }
+        
+        .score-box {
+            background: white;
+            padding: 1rem 2rem;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            min-width: 80px;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .score-box:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+        }
+        
+        fieldset {
+            border: 2px solid #e0e0e0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            margin: 1.5rem 0;
+            background: #fafafa;
+            transition: all 0.3s ease;
+        }
+        
+        fieldset:hover {
+            border-color: #2b6db3;
+            box-shadow: 0 4px 15px rgba(43, 109, 179, 0.1);
+        }
+        
+        legend {
+            font-weight: bold;
+            color: #2b6db3;
+            font-size: 1.2rem;
+            padding: 0 1rem;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        label {
+            display: block;
+            margin: 1rem 0 0.5rem;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95rem;
+        }
+        
+        input, select, textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            transition: all 0.3s ease;
+            background: white;
+        }
+        
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #2b6db3;
+            box-shadow: 0 0 0 3px rgba(43, 109, 179, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        input[type="range"] {
+            height: 8px;
+            background: linear-gradient(to right, #2b6db3 0%, #2b6db3 62%, #ddd 62%, #ddd 100%);
+            border-radius: 5px;
+            outline: none;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            background: #2b6db3;
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.2);
+            transition: all 0.3s ease;
+        }
+        
+        input[type="range"]::-webkit-slider-thumb:hover {
+            transform: scale(1.2);
+            background: #1e4d7d;
+        }
+        
+        input[type="color"] {
+            height: 50px;
+            cursor: pointer;
+        }
+        
+        .row {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            flex-wrap: wrap;
+            margin: 1rem 0;
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1rem;
+            border-radius: 10px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            flex: 1;
+            min-width: 200px;
+            transition: all 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+        }
+        
+        meter {
+            width: 100%;
+            height: 25px;
+            border-radius: 5px;
+        }
+        
+        meter::-webkit-meter-bar {
+            background: #e0e0e0;
+            border-radius: 5px;
+        }
+        
+        meter::-webkit-meter-optimum-value {
+            background: linear-gradient(90deg, #2b6db3, #4a9eff);
+            border-radius: 5px;
+        }
+        
+        progress {
+            width: 100%;
+            height: 25px;
+            border-radius: 5px;
+        }
+        
+        progress::-webkit-progress-bar {
+            background: #e0e0e0;
+            border-radius: 5px;
+        }
+        
+        progress::-webkit-progress-value {
+            background: linear-gradient(90deg, #2b6db3, #4a9eff);
+            border-radius: 5px;
+            transition: width 0.3s ease;
+        }
+        
+        output {
+            font-weight: bold;
+            color: #2b6db3;
+            font-size: 1.2rem;
+            padding: 0.5rem;
+            background: white;
+            border-radius: 5px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+        }
+        
+        button {
+            padding: 0.75rem 1.5rem;
+            font-size: 1rem;
+            font-weight: 600;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        
+        button[type="submit"] {
+            background: linear-gradient(135deg, #2b6db3 0%, #1e4d7d 100%);
+            color: white;
+        }
+        
+        button[type="submit"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(43, 109, 179, 0.4);
+        }
+        
+        button[type="reset"] {
+            background: linear-gradient(135deg, #e74c3c 0%, #c0392b 100%);
+            color: white;
+        }
+        
+        button[type="reset"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(231, 76, 60, 0.4);
+        }
+        
+        button[type="button"] {
+            background: linear-gradient(135deg, #95a5a6 0%, #7f8c8d 100%);
+            color: white;
+        }
+        
+        button[type="button"]:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 6px 20px rgba(127, 140, 141, 0.4);
+        }
+        
+        details {
+            background: #f9f9f9;
+            border-radius: 10px;
+            padding: 1rem;
+            margin: 1rem 0;
+            border: 2px solid #e0e0e0;
+        }
+        
+        summary {
+            font-weight: bold;
+            cursor: pointer;
+            padding: 0.5rem;
+            color: #2b6db3;
+            transition: all 0.3s ease;
+        }
+        
+        summary:hover {
+            color: #1e4d7d;
+            transform: translateX(5px);
+        }
+        
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            margin-top: 2rem;
+            flex-wrap: wrap;
+        }
+        
+        .small {
+            font-size: 0.9rem;
+            color: #666;
+        }
+        
+        .alert {
+            padding: 1rem;
+            border-radius: 8px;
+            margin: 1rem 0;
+            animation: slideIn 0.5s ease;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .alert.success {
+            background: #d4edda;
+            color: #155724;
+            border: 2px solid #c3e6cb;
+        }
+        
+        .alert.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+        
+        @media (max-width: 768px) {
+            .header h1 { font-size: 1.8rem; }
+            .score-display { font-size: 2rem; }
+            .match-display { flex-direction: column; }
+            .button-group { flex-direction: column; }
+            button { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="team-badge">⚽</div>
+            <h1>🏆 RC Celta de Vigo</h1>
+            <p>Sistema de Gestión de Resultados - Temporada 2024/25</p>
+        </div>
+        
+        <div class="content">
+            <div class="scoreboard">
+                <h2 style="text-align:center; color:#1e3c72; margin-bottom:1rem;">📊 Marcador del Partido</h2>
+                <div class="match-display">
+                    <div class="team">
+                        <div class="team-icon" id="celtaBadge" title="Click para descargar">
+                            <img id="celtaImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='%2387CEEB' stroke='%232b6db3' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='75' fill='white'/%3E%3Cpath d='M100,30 L110,70 L150,70 L120,95 L130,135 L100,110 L70,135 L80,95 L50,70 L90,70 Z' fill='%232b6db3'/%3E%3Ctext x='100' y='170' text-anchor='middle' font-size='20' font-weight='bold' fill='%232b6db3'%3ECELTA%3C/text%3E%3C/svg%3E" alt="RC Celta">
+                            <div class="download-badge">⬇ Descargar</div>
+                        </div>
+                        <div class="team-name">RC Celta</div>
+                    </div>
+                    <div class="vs">VS</div>
+                    <div class="team">
+                        <div class="team-icon" id="rivalBadge" title="Click para descargar">
+                            <img id="rivalImg" src="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%234169E1' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='75' fill='%234169E1'/%3E%3Cpath d='M70,80 L130,80 L130,100 L110,100 L110,140 L90,140 L90,100 L70,100 Z' fill='white'/%3E%3Ctext x='100' y='175' text-anchor='middle' font-size='18' font-weight='bold' fill='%234169E1'%3EDEPORTIVO%3C/text%3E%3C/svg%3E" alt="Deportivo">
+                            <div class="download-badge">⬇ Descargar</div>
+                        </div>
+                        <div class="team-name" id="rivalName">Deportivo</div>
+                    </div>
+                </div>
+                <div class="score-display">
+                    <div class="score-box" id="scoreHome">2</div>
+                    <span style="color:#ccc;">-</span>
+                    <div class="score-box" id="scoreAway">1</div>
+                </div>
+            </div>
+
+            <form id="matchForm" novalidate>
+                <fieldset>
+                    <legend>📅 Información del Partido</legend>
+
+                    <label for="date">📆 Fecha</label>
+                    <input id="date" name="date" type="date" required value="2025-04-12">
+
+                    <label for="time">🕐 Hora de inicio</label>
+                    <input id="time" name="time" type="time" value="20:45">
+
+                    <label for="stadium">🏟️ Estadio</label>
+                    <input id="stadium" name="stadium" list="stadios" placeholder="Escribe o elige...">
+                    <datalist id="stadios">
+                        <option value="Balaídos">
+                        <option value="Abanca-Riazor">
+                        <option value="Santiago Bernabéu">
+                        <option value="Camp Nou">
+                        <option value="Mestalla">
+                        <option value="Benito Villamarín">
+                    </datalist>
+
+                    <label for="opponent">🔍 Equipo rival</label>
+                    <input id="opponent" name="opponent" type="search" placeholder="Buscar rival..." value="Deportivo">
+
+                    <label for="matchType">🏅 Tipo de competición</label>
+                    <select id="matchType" name="matchType">
+                        <optgroup label="⚽ Competición nacional">
+                            <option>LaLiga</option>
+                            <option>Copa del Rey</option>
+                            <option>Supercopa de España</option>
+                        </optgroup>
+                        <optgroup label="🌍 Internacional">
+                            <option>Europa League</option>
+                            <option>Champions League</option>
+                            <option>Conference League</option>
+                        </optgroup>
+                    </select>
+                </fieldset>
+
+                <fieldset>
+                    <legend>⚽ Marcador y Estadísticas</legend>
+
+                    <div class="row">
+                        <div class="stat-card">
+                            <label for="goalsFor">🥅 Goles a favor</label>
+                            <input id="goalsFor" name="goalsFor" type="number" min="0" max="20" step="1" value="2" required>
+                        </div>
+                        <div class="stat-card">
+                            <label for="goalsAgainst">🥅 Goles en contra</label>
+                            <input id="goalsAgainst" name="goalsAgainst" type="number" min="0" max="20" step="1" value="1" required>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <label for="possession">📊 Posesión del balón</label>
+                        <input id="possession" type="range" min="0" max="100" step="1" value="62">
+                        <meter id="posMeter" min="0" max="100" value="62">62%</meter>
+                        <div style="text-align:center; margin-top:0.5rem;">
+                            <output for="possession" id="posOut">62%</output>
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="stat-card">
+                            <label for="shots">🎯 Tiros a puerta</label>
+                            <input id="shots" type="number" min="0" max="30" step="1" value="8">
+                            <label class="small" style="margin-top:0.5rem;">Eficacia</label>
+                            <meter id="eff" min="0" max="100" value="55">55%</meter>
+                        </div>
+                    </div>
+
+                    <div class="stat-card">
+                        <label>⏱️ Progreso del partido (minutos)</label>
+                        <progress id="matchProgress" max="90" value="67">67/90</progress>
+                        <div style="text-align:center; margin-top:0.5rem;">
+                            <output id="minsOut">67'</output>
+                            <button type="button" id="addMins" style="margin-left:1rem; padding:0.5rem 1rem;">+5 min</button>
+                        </div>
+                    </div>
+
+                    <div style="text-align:center; margin:1.5rem 0;">
+                        <label for="totalGoals" style="display:inline; margin-right:0.5rem;">⚽ Total de goles en el partido:</label>
+                        <output id="totalGoals" style="font-size:1.5rem;">3</output>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>📅 Fecha y Hora Detallada</legend>
+                    
+                    <label for="datetime">📅 Fecha y hora completa</label>
+                    <input id="datetime" name="datetime" type="datetime-local" value="2025-04-12T20:45">
+
+                    <div class="row">
+                        <div style="flex:1;">
+                            <label for="month">📆 Mes de la temporada</label>
+                            <input id="month" name="month" type="month" value="2025-04">
+                        </div>
+                        <div style="flex:1;">
+                            <label for="week">📅 Semana</label>
+                            <input id="week" name="week" type="week" value="2025-W15">
+                        </div>
+                    </div>
+                </fieldset>
+
+                <fieldset>
+                    <legend>📞 Información de Contacto</legend>
+
+                    <label for="email">✉️ Emails de contacto (separados por comas)</label>
+                    <input id="email" name="email" type="email" multiple placeholder="correo@ejemplo.com" value="info@celta.es">
+
+                    <label for="website">🌐 Sitio web oficial</label>
+                    <input id="website" name="website" type="url" placeholder="https://..." value="https://www.celtavigo.net">
+
+                    <label for="phone">📱 Teléfono</label>
+                    <input id="phone" name="phone" type="tel" pattern="^\+?[0-9\s\-]{7,20}$" title="Número válido" value="+34 986 000 000">
+
+                    <label for="teamLogo">📸 Subir imágenes del partido (múltiples archivos)</label>
+                    <input id="teamLogo" name="teamLogo" type="file" accept="image/*" multiple>
+
+                    <label for="kitColor">👕 Color de la camiseta</label>
+                    <input id="kitColor" name="kitColor" type="color" value="#2b6db3">
+
+                    <label for="comments">💬 Crónica del partido</label>
+                    <textarea id="comments" name="comments" maxlength="300" rows="4" placeholder="Escribe una crónica corta del partido..."></textarea>
+                    <div class="small" style="text-align:right; margin-top:0.25rem;">
+                        <span id="charCount">0</span>/300 caracteres
+                    </div>
+                </fieldset>
+
+                <details>
+                    <summary>⚙️ Configuración Avanzada</summary>
+                    <div style="margin-top:1rem;">
+                        <div class="row">
+                            <div style="flex:1;">
+                                <label for="numMin">Mínimo</label>
+                                <input id="numMin" type="number" value="0">
+                            </div>
+                            <div style="flex:1;">
+                                <label for="numMax">Máximo</label>
+                                <input id="numMax" type="number" value="20">
+                            </div>
+                            <div style="flex:1;">
+                                <label for="numStep">Incremento</label>
+                                <input id="numStep" type="number" value="1" min="1">
+                            </div>
+                        </div>
+                        <button type="button" id="applyAttrs" style="width:100%; margin-top:1rem;">Aplicar configuración</button>
+
+                        <div class="row" style="margin-top:1rem; align-items:center;">
+                            <label for="toggleRequired" style="margin:0;">Email obligatorio</label>
+                            <input id="toggleRequired" type="checkbox" checked style="width:auto;">
+                            <button type="button" id="testValidity" style="flex:1;">✓ Validar formulario</button>
+                        </div>
+                        <div id="validMsg" class="small" style="margin-top:0.5rem;"></div>
+                    </div>
+                </details>
+
+                <div class="button-group">
+                    <button type="submit">💾 Guardar Resultado</button>
+                    <button type="reset">🔄 Resetear Formulario</button>
+                </div>
+            </form>
+
+            <div id="alertContainer"></div>
+        </div>
+    </div>
+
+    <script>
+        // Escudos de equipos en SVG
+        const teamBadges = {
+            'Deportivo': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%234169E1' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='75' fill='%234169E1'/%3E%3Cpath d='M70,80 L130,80 L130,100 L110,100 L110,140 L90,140 L90,100 L70,100 Z' fill='white'/%3E%3Ctext x='100' y='175' text-anchor='middle' font-size='18' font-weight='bold' fill='%234169E1'%3EDEPORTIVO%3C/text%3E%3C/svg%3E",
+            
+            'Real Madrid': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='gold' stroke-width='4'/%3E%3Ccircle cx='100' cy='100' r='75' fill='white'/%3E%3Cpath d='M100,40 L110,75 L145,75 L117,95 L127,130 L100,110 L73,130 L83,95 L55,75 L90,75 Z' fill='gold'/%3E%3Ctext x='100' y='170' text-anchor='middle' font-size='16' font-weight='bold' fill='%23000'%3EREAL MADRID%3C/text%3E%3C/svg%3E",
+            
+            'Barcelona': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='%23A50044' stroke='%23004D98' stroke-width='4'/%3E%3Crect x='30' y='70' width='140' height='20' fill='%23004D98'/%3E%3Crect x='30' y='110' width='140' height='20' fill='%23004D98'/%3E%3Cpath d='M100,45 Q120,60 120,80 Q120,95 100,95 Q80,95 80,80 Q80,60 100,45' fill='%23FCBF49'/%3E%3Ctext x='100' y='175' text-anchor='middle' font-size='18' font-weight='bold' fill='%23004D98'%3EBARÇA%3C/text%3E%3C/svg%3E",
+            
+            'Atlético': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%23CE3524' stroke-width='4'/%3E%3Crect x='30' y='60' width='140' height='25' fill='%23CE3524'/%3E%3Crect x='30' y='115' width='140' height='25' fill='%23CE3524'/%3E%3Ctext x='100' y='175' text-anchor='middle' font-size='16' font-weight='bold' fill='%23CE3524'%3EATLÉTICO%3C/text%3E%3C/svg%3E",
+            
+            'Valencia': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%23EE7100' stroke-width='4'/%3E%3Crect x='30' y='50' width='140' height='35' fill='%23EE7100'/%3E%3Crect x='30' y='115' width='140' height='35' fill='black'/%3E%3Cpath d='M85,95 L100,110 L115,95' fill='%23EE7100'/%3E%3Ctext x='100' y='180' text-anchor='middle' font-size='16' font-weight='bold' fill='%23EE7100'%3EVALENCIA%3C/text%3E%3C/svg%3E",
+            
+            'Sevilla': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%23F43333' stroke-width='4'/%3E%3Ccircle cx='100' cy='100' r='75' fill='%23F43333'/%3E%3Ctext x='100' y='110' text-anchor='middle' font-size='50' font-weight='bold' fill='white'%3ESFC%3C/text%3E%3Ctext x='100' y='180' text-anchor='middle' font-size='16' font-weight='bold' fill='%23F43333'%3ESEVILLA%3C/text%3E%3C/svg%3E",
+            
+            'Betis': "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='white' stroke='%2300A859' stroke-width='4'/%3E%3Crect x='30' y='60' width='140' height='25' fill='%2300A859'/%3E%3Crect x='30' y='115' width='140' height='25' fill='%2300A859'/%3E%3Ctext x='100' y='175' text-anchor='middle' font-size='18' font-weight='bold' fill='%2300A859'%3EBETIS%3C/text%3E%3C/svg%3E"
+        };
+
+        // Función para descargar imagen
+        function downloadBadge(imgElement, teamName) {
+            const link = document.createElement('a');
+            link.href = imgElement.src;
+            link.download = `escudo_${teamName.replace(/\s+/g, '_')}.svg`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            
+            showAlert(`✓ Escudo de ${teamName} descargado`, 'success');
+        }
+
+        // Eventos de descarga
+        const celtaBadge = document.getElementById('celtaBadge');
+        const celtaImg = document.getElementById('celtaImg');
+        const rivalBadge = document.getElementById('rivalBadge');
+        const rivalImg = document.getElementById('rivalImg');
+
+        celtaBadge.addEventListener('click', () => {
+            downloadBadge(celtaImg, 'RC_Celta');
+        });
+
+        rivalBadge.addEventListener('click', () => {
+            const rivalName = document.getElementById('rivalName').textContent;
+            downloadBadge(rivalImg, rivalName);
+        });
+
+        // Actualizar icono y nombre del rival
+        const opponent = document.getElementById('opponent');
+        const rivalName = document.getElementById('rivalName');
+
+        opponent.addEventListener('input', () => {
+            const name = opponent.value;
+            rivalName.textContent = name || 'Rival';
+            
+            // Actualizar escudo del rival
+            if (teamBadges[name]) {
+                rivalImg.src = teamBadges[name];
+            } else {
+                // Escudo genérico
+                rivalImg.src = "data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 200'%3E%3Ccircle cx='100' cy='100' r='95' fill='%23E0E0E0' stroke='%23666' stroke-width='3'/%3E%3Ccircle cx='100' cy='100' r='75' fill='white'/%3E%3Cpath d='M100,50 L120,90 L165,90 L130,115 L145,155 L100,130 L55,155 L70,115 L35,90 L80,90 Z' fill='%23666'/%3E%3Ctext x='100' y='180' text-anchor='middle' font-size='14' font-weight='bold' fill='%23666'%3EEQUIPO%3C/text%3E%3C/svg%3E";
+            }
+        });
+
+        // Actualizar posesión
+        const possession = document.getElementById('possession');
+        const posOut = document.getElementById('posOut');
+        const posMeter = document.getElementById('posMeter');
+        
+        possession.addEventListener('input', () => {
+            const val = possession.value;
+            posOut.value = val + '%';
+            posMeter.value = val;
+            possession.style.background = `linear-gradient(to right, #2b6db3 0%, #2b6db3 ${val}%, #ddd ${val}%, #ddd 100%)`;
+        });
+
+        // Actualizar marcador
+        const goalsFor = document.getElementById('goalsFor');
+        const goalsAgainst = document.getElementById('goalsAgainst');
+        const scoreHome = document.getElementById('scoreHome');
+        const scoreAway = document.getElementById('scoreAway');
+        const totalGoals = document.getElementById('totalGoals');
+
+        function updateScores() {
+            const home = Number(goalsFor.value) || 0;
+            const away = Number(goalsAgainst.value) || 0;
+            scoreHome.textContent = home;
+            scoreAway.textContent = away;
+            totalGoals.value = home + away;
+            
+            // Animación al cambiar
+            scoreHome.style.transform = 'scale(1.2)';
+            scoreAway.style.transform = 'scale(1.2)';
+            setTimeout(() => {
+                scoreHome.style.transform = 'scale(1)';
+                scoreAway.style.transform = 'scale(1)';
+            }, 300);
+        }
+
+        goalsFor.addEventListener('input', updateScores);
+        goalsAgainst.addEventListener('input', updateScores);
+
+        // Progreso del partido
+        const matchProgress = document.getElementById('matchProgress');
+        const minsOut = document.getElementById('minsOut');
+        
+        function updateProgress() {
+            minsOut.textContent = matchProgress.value + "'";
+        }
+        
+        document.getElementById('addMins').addEventListener('click', () => {
+            let v = Math.min(Number(matchProgress.value) + 5, Number(matchProgress.max));
+            matchProgress.value = v;
+            updateProgress();
+        });
+
+        matchProgress.addEventListener('input', updateProgress);
+
+        // Contador de caracteres
+        const comments = document.getElementById('comments');
+        const charCount = document.getElementById('charCount');
+        
+        comments.addEventListener('input', () => {
+            charCount.textContent = comments.value.length;
+        });
+
+        // Aplicar atributos
+        document.getElementById('applyAttrs').addEventListener('click', () => {
+            const min = document.getElementById('numMin').value;
+            const max = document.getElementById('numMax').value;
+            const step = document.getElementById('numStep').value;
+            
+            [goalsFor, goalsAgainst].forEach(el => {
+                el.min = min;
+                el.max = max;
+                el.step = step;
+            });
+            
+            showAlert('✓ Configuración aplicada correctamente', 'success');
+        });
+
+        // Toggle required
+        const toggleRequired = document.getElementById('toggleRequired');
+        const email = document.getElementById('email');
+        
+        toggleRequired.addEventListener('change', () => {
+            if (toggleRequired.checked) {
+                email.setAttribute('required', '');
+            } else {
+                email.removeAttribute('required');
+            }
+        });
+
+        // Validación
+        document.getElementById('testValidity').addEventListener('click', () => {
+            const form = document.getElementById('matchForm');
+            const ok = form.checkValidity();
+            const msg = ok 
+                ? '✓ Formulario válido. Todos los campos están correctos.' 
+                : '⚠ Hay errores. Comprueba los campos obligatorios.';
+            
+            document.getElementById('validMsg').textContent = msg;
+            document.getElementById('validMsg').style.color = ok ? '#155724' : '#721c24';
+        });
+
+        // Submit
+        document.getElementById('matchForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            const data = new FormData(e.target);
+            
+            const resumen = {
+                fecha: data.get('date'),
+                hora: data.get('time'),
+                estadio: data.get('stadium'),
+                rival: data.get('opponent'),
+                tipoPartido: data.get('matchType'),
+                golesCelta: data.get('goalsFor'),
+                golesRival: data.get('goalsAgainst'),
+                posesion: possession.value + '%',
+                tiros: document.getElementById('shots').value,
+                comentarios: data.get('comments')
+            };
+            
+            showAlert('🎉 ¡Resultado guardado exitosamente!<br><br>' + 
+                     '<strong>Resumen:</strong><br>' +
+                     `${resumen.golesCelta} - ${resumen.golesRival} vs ${resumen.rival}<br>` +
+                     `${resumen.fecha} en ${resumen.estadio}`, 'success');
+        });
+
+        // Reset
+        document.getElementById('matchForm').addEventListener('reset', () => {
+            setTimeout(() => {
+                updateScores();
+                updateProgress();
+                posOut.value = '62%';
+                posMeter.value = 62;
+                charCount.textContent = '0';
+                rivalName.textContent = 'Deportivo';
+                rivalIcon.textContent = '⚪';
+            }, 10);
+        });
+
+        // Sistema de alertas
+        function showAlert(message, type) {
+            const container = document.getElementById('alertContainer');
+            const alert = document.createElement('div');
+            alert.className
